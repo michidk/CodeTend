@@ -124,7 +124,27 @@ export function responseSession(
     sessionId: delivery.sessionId,
     settle: async (onProgress) => {
       let lastProgress: string | undefined
+      const workflowCalls = new Set<string>()
+      let workflowFailure: string | undefined
       for await (const event of delivery.stream()) {
+        if (
+          event.type === 'call.requested' &&
+          event.data.capability.kind === 'tool' &&
+          ['run_scan', 'run_fix'].includes(event.data.capability.name)
+        ) {
+          workflowCalls.add(event.data.callId)
+        }
+        if (
+          event.type === 'call.settled' &&
+          workflowCalls.has(event.data.callId)
+        ) {
+          workflowFailure =
+            event.data.outcome === 'completed'
+              ? undefined
+              : event.data.error?.message ||
+                event.data.reason ||
+                `Eve workflow ${event.data.outcome}.`
+        }
         if (event.type !== 'call.progress') continue
         const output = readPartialOutput(event.data.output)
         const serialized = output ? JSON.stringify(output) : undefined
@@ -138,9 +158,9 @@ export function responseSession(
       switch (result.status) {
         case 'completed':
           return {
-            status: 'completed',
+            status: workflowFailure ? 'failed' : 'completed',
             message: result.reply,
-            failure: undefined,
+            failure: workflowFailure,
           }
         case 'failed':
           return {
