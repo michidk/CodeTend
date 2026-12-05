@@ -57,7 +57,83 @@ const completedResult: DeliveryResult = {
   interactions: [],
 }
 
+function failedWorkflowEvents(name: string): SessionStreamEvent[] {
+  return [
+    {
+      type: 'call.requested',
+      data: {
+        callId: 'workflow-call',
+        owner: { runId: 'run-1' },
+        capability: { kind: 'tool', name },
+        input: {},
+      },
+      meta: { at: '2026-12-05T03:00:07Z', position: { line: 1, index: 0 } },
+    },
+    {
+      type: 'call.settled',
+      data: {
+        callId: 'workflow-call',
+        outcome: 'failed',
+        error: {
+          code: 'WORKFLOW_FAILED',
+          message: 'GitHub App installation lookup failed with 404',
+        },
+      },
+      meta: { at: '2026-12-05T03:00:14Z', position: { line: 2, index: 0 } },
+    },
+  ]
+}
+
 describe('Eve delivery adaptation', () => {
+  for (const name of ['run_scan', 'run_fix']) {
+    test(`surfaces a failed ${name} workflow even when the delivery completes`, async () => {
+      const outcome = await responseSession(
+        deliveryWithResult(completedResult, failedWorkflowEvents(name)),
+      ).settle(async () => {})
+
+      expect(outcome.status).toBe('failed')
+      expect(outcome.failure).toContain(
+        'GitHub App installation lookup failed with 404',
+      )
+    })
+  }
+
+  test('does not turn a recoverable unrelated tool error into a workflow failure', async () => {
+    const outcome = await responseSession(
+      deliveryWithResult(completedResult, failedWorkflowEvents('bash')),
+    ).settle(async () => {})
+
+    expect(outcome.status).toBe('completed')
+    expect(outcome.failure).toBeUndefined()
+  })
+
+  test('clears a workflow failure when a retry succeeds', async () => {
+    const events: SessionStreamEvent[] = [
+      ...failedWorkflowEvents('run_scan'),
+      {
+        type: 'call.requested',
+        data: {
+          callId: 'retry-call',
+          owner: { runId: 'run-2' },
+          capability: { kind: 'tool', name: 'run_scan' },
+          input: { scanId: 115 },
+        },
+        meta: { at: '2026-12-05T03:00:15Z', position: { line: 3, index: 0 } },
+      },
+      {
+        type: 'call.settled',
+        data: { callId: 'retry-call', outcome: 'completed' },
+        meta: { at: '2026-12-05T03:00:16Z', position: { line: 4, index: 0 } },
+      },
+    ]
+    const outcome = await responseSession(
+      deliveryWithResult(completedResult, events),
+    ).settle(async () => {})
+
+    expect(outcome.status).toBe('completed')
+    expect(outcome.failure).toBeUndefined()
+  })
+
   test('reports progress once and takes completion and reply from the delivery', async () => {
     const progress = { phase: 'analyzing', completed: 1, total: 2 }
     const event: SessionStreamEvent = {
