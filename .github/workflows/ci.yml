@@ -114,7 +114,7 @@ jobs:
 
   image:
     needs: checks
-    uses: michidk/workflows/.github/workflows/container-image.yml@925c3dd8663dd846d1053cabee566539bafb006a # main
+    uses: michidk/workflows/.github/workflows/container-image.yml@bb5bfa6a1828ee65b1b3c9d9a9150f127cc1e2b9 # main
     permissions:
       contents: read
       packages: write
