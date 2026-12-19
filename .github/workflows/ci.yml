@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+        image: postgres:19@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
         env:
           POSTGRES_DB: tecdebt
           POSTGRES_USER: tecdebt
@@ -114,7 +114,7 @@ jobs:
 
   image:
     needs: checks
-    uses: michidk/workflows/.github/workflows/container-image.yml@ed328019dfe77137b2ffd4189ad9a52b5d1391c0 # main
+    uses: michidk/workflows/.github/workflows/container-image.yml@47e344052ad286ab998083062c2a5e8ad34b4dd1 # main
     permissions:
       contents: read
       packages: write
