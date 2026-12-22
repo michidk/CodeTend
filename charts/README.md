@@ -29,6 +29,11 @@ Install the App on every scanned repository with **Contents: Read-only** so
 scans and disposable patch generation can clone private repositories. GitHub
 grants the required Metadata read access
 automatically; no organization or account permissions are needed.
+To import GitHub security findings, also grant read-only access to **Code
+scanning alerts**, **Dependabot alerts**, and **Secret scanning alerts**.
+Approve updated permissions on existing installations. Unavailable sources
+are reported in the UI without failing scans; see
+[GitHub security findings](../docs/configuration.md#github-security-findings).
 
 ## Example
 

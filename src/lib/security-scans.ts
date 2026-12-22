@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { GitHubSecuritySnapshot } from '@/lib/github-security'
 
 export const SCAN_MODES = ['standard', 'deep'] as const
 export type ScanMode = (typeof SCAN_MODES)[number]
@@ -200,6 +201,7 @@ export interface ScanReport {
   readonly coverage: ScanCoverage
   readonly investigation: InvestigationReport
   readonly findings: readonly ScanReportFinding[]
+  readonly githubSecurity?: GitHubSecuritySnapshot | null
 }
 
 export interface ScanManifest {

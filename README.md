@@ -69,6 +69,11 @@ agent.
 - 🛡️ **Real vulnerability data.** Google's OSV Scanner matches exact lockfile
   versions; CodeTend computes CVSS locally, joins FIRST EPSS and the CISA KEV
   catalog, and keeps raw severity separate from contextual priority.
+- 🐙 **GitHub security findings.** Each scan captures open code scanning,
+  Dependabot, and secret scanning alerts. Repository and scan pages show the
+  imported alerts, source availability, and links to GitHub. Imports stay
+  separate from scored findings, and secret values are never stored. See
+  [required App permissions](docs/configuration.md#github-app-permissions).
 - 🧪 **Evidence, not vibes.** Security findings carry source/control/sink
   evidence, an attack path, and optional executable validation that runs
   only in a networkless, capability-dropped container, never on the host.

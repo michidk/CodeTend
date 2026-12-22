@@ -34,6 +34,7 @@ import type {
   ValidationStatus,
   VulnerabilityMetadata,
 } from '@/lib/findings'
+import type { GitHubSecuritySnapshot } from '@/lib/github-security'
 import type { ScanProgress } from '@/lib/scan-progress'
 import type { CustomScannerDefinition } from '@/lib/scanner-configuration'
 import type { ScannerDefinition } from '@/lib/scanners'
@@ -302,6 +303,7 @@ export const scans = pgTable(
     eveSessionId: text('eve_session_id'),
     gitnexusUsed: boolean('gitnexus_used').notNull().default(false),
     gitnexusIndex: jsonb('gitnexus_index').$type<GitNexusIndexMetadata>(),
+    githubSecurity: jsonb('github_security').$type<GitHubSecuritySnapshot>(),
     knowledgeRefreshed: boolean('knowledge_refreshed').notNull().default(false),
     overallScore: real('overall_score'),
     grade: text('grade'),

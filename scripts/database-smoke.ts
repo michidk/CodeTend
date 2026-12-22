@@ -31,6 +31,7 @@ import {
   persistScanResult,
 } from '@/lib/server/scan-result-ingestion.server'
 import { runSchedulerTick } from '@/lib/server/scheduler.server'
+import { verifyGitHubSecurityLifecycle } from './github-security-smoke'
 import { verifyScheduleEditing } from './schedule-smoke'
 
 const connectionString = process.env.DATABASE_URL
@@ -41,6 +42,9 @@ const rollback = new Error('rollback database smoke test')
 const lifecycleDataDir = await mkdtemp(join(tmpdir(), 'codetend-lifecycle-'))
 process.env.TECDEBT_DATA_DIR = lifecycleDataDir
 process.env.GITNEXUS_ENABLED = 'false'
+process.env.GITHUB_APP_ID = ''
+process.env.GITHUB_APP_PRIVATE_KEY = ''
+process.env.GITHUB_TOKEN = ''
 setDatabaseForTesting(drizzle(client, { schema }))
 
 try {
@@ -135,6 +139,7 @@ try {
   }
 
   const requiredScanColumns = [
+    'github_security',
     'mode',
     'target',
     'max_cost_usd',
@@ -397,6 +402,8 @@ try {
   if (!lifecycleStateVerified) {
     throw new Error('Cancellation did not terminate the scan and scanner run')
   }
+
+  await verifyGitHubSecurityLifecycle()
 
   const lifecycleRepositoryName = `lifecycle-services-${Date.now()}`
   const [lifecycleRepository] = await client<[{ id: number }]>`

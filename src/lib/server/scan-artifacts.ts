@@ -59,6 +59,7 @@ export async function sealScanArtifacts(scanId: number): Promise<void> {
     documentType: 'codetend.findings',
     schemaVersion: '1',
     scanId,
+    githubSecurity: scan.githubSecurity,
     findings: occurrences.map((occurrence) => ({
       findingId: occurrence.findingId,
       occurrenceId: occurrence.id,
@@ -128,6 +129,7 @@ export async function sealScanArtifacts(scanId: number): Promise<void> {
     },
     coverage,
     investigation,
+    githubSecurity: scan.githubSecurity,
     findings: findingDocument.findings.map((finding) => ({
       findingId: finding.findingId,
       occurrenceId: finding.occurrenceId,

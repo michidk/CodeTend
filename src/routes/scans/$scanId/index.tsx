@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { EntityNotFound } from '@/components/entity-not-found'
+import { GitHubSecurityFindings } from '@/components/health/github-security-findings'
 import {
   formatScore,
   GradeBadge,
@@ -197,6 +198,8 @@ function ScanPage() {
       ) : null}
 
       <CoverageSection coverage={scan.coverage ?? scan.report?.coverage} />
+
+      <GitHubSecurityFindings snapshot={scan.githubSecurity ?? null} />
 
       <section aria-labelledby="investigation-heading" className="space-y-3">
         <SectionHeading id="investigation-heading" color="bg-candy-mint">

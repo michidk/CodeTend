@@ -12,6 +12,7 @@ import {
   removeScanArtifacts,
   removeScanWorkspace,
 } from '@/lib/server/scan-files.server'
+import { captureScanGitHubSecurity } from '@/lib/server/scan-github-security.server'
 import {
   persistScanCheckpoint,
   persistScanResult,
@@ -56,6 +57,7 @@ async function adoptScan(
       await cancelScanRecord(scanId, repository.id)
       return
     }
+    await captureScanGitHubSecurity(scanId, repository)
     const checkpoint = await readScanCheckpoint(scanId)
     if (checkpoint) {
       await persistScanCheckpoint(scanId, repository, checkpoint)

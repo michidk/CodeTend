@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { EntityNotFound } from '@/components/entity-not-found'
 import { FindingCard } from '@/components/health/finding-card'
+import { GitHubSecurityFindings } from '@/components/health/github-security-findings'
 import {
   formatScore,
   GradeBadge,
@@ -347,6 +348,11 @@ function RepositoryPage() {
       </section>
 
       <TrendCharts timeline={timeline} />
+
+      <GitHubSecurityFindings
+        snapshot={detail.githubSecurityScan?.githubSecurity ?? null}
+        scanId={detail.githubSecurityScan?.id}
+      />
 
       <section
         aria-labelledby="scanners-heading"

@@ -46,16 +46,53 @@ Install the App on every repository CodeTend scans. GitHub grants Metadata
 read access automatically; configure the remaining repository permissions as
 follows:
 
-| Repository permission | Required access | Used for                                                                           |
-| --------------------- | --------------- | ---------------------------------------------------------------------------------- |
-| Contents              | Read-only       | Clone private repositories for scans and disposable patch generation               |
-| Metadata              | Read-only       | Resolve the installation and repository metadata (granted automatically by GitHub) |
+| Repository permission  | Required access | Used for                                                                           |
+| ---------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| Contents               | Read-only       | Clone private repositories for scans and disposable patch generation               |
+| Metadata               | Read-only       | Resolve the installation and repository metadata (granted automatically by GitHub) |
+| Code scanning alerts   | Read-only       | Import open code scanning alerts for the scanned branch                            |
+| Dependabot alerts      | Read-only       | Import open vulnerable dependency alerts                                           |
+| Secret scanning alerts | Read-only       | Import open secret alert metadata without secret values or locations               |
 
 No organization or account permissions are required. Do not grant
 Administration, Actions, Workflows, Secrets, or Members access. After changing
 an existing App's permissions, an installation owner must approve the pending
 permission request before newly minted installation tokens receive the updated
 permissions.
+
+### GitHub security findings
+
+Each scan captures open GitHub code scanning, Dependabot, and secret scanning
+alerts using the configured App installation for that repository, or
+`GITHUB_TOKEN` when no App is configured. Alert permissions are optional for
+the rest of scanning. Missing permissions, disabled sources, rate limits, and
+request failures are recorded per source and do not fail agent scans or imply
+zero findings. GitHub must have the corresponding security feature enabled
+and available for the repository. No GitHub settings are changed by CodeTend.
+
+The repository page shows the most recent capture, including captures from
+running or failed scans. Each scan page preserves its own snapshot; older scans
+without one show an invitation to run a new scan. Code scanning is filtered to
+the configured branch. Dependabot and secret scanning are repository-wide,
+including when CodeTend is scanning selected paths or an investigation target.
+Alerts are a point-in-time view of GitHub, not evidence tied to the scanned
+commit. Dismiss or resolve alerts in GitHub; the next scan captures the new list
+of open alerts. Previous snapshots remain available in scan history.
+
+Imports have a 60-second overall deadline, a 15-second deadline per request,
+and a maximum of 1,000 alerts per source. Partial pages already captured are
+retained on failure, and capped or interrupted captures are labeled incomplete.
+Secret values, secret locations, and code snippets are never stored. Secret
+alerts and code scanning rules without a security severity show “Severity
+unassigned” rather than an invented severity. Findings link back to GitHub;
+dependency findings include package, manifest, advisory, and patched version
+when available.
+
+Imported alerts are displayed separately from CodeTend’s scored findings so
+the same vulnerability is not counted twice. They do not enter model prompts,
+agent triage, or patch generation. The findings JSON and structured report JSON
+include the snapshot under `githubSecurity`; the CodeTend findings count and
+SARIF export continue to describe the scored findings.
 
 ### MCP
 

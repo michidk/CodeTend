@@ -25,6 +25,7 @@ import {
   waitForScanResult,
   writeScanRequest,
 } from '@/lib/server/scan-files.server'
+import { captureScanGitHubSecurity } from '@/lib/server/scan-github-security.server'
 import {
   cancellationRequested,
   cancelScanRecord,
@@ -237,6 +238,15 @@ async function prepareScanExecution(scanId: number, repository: Repository) {
     await cancelScanRecord(scanId, repository.id)
     return null
   }
+
+  await setScanProgress(scanId, {
+    phase: 'GitHub security',
+    detail: 'Capturing code scanning, Dependabot, and secret scanning alerts',
+    completed: 0,
+    total: 1,
+  })
+  await captureScanGitHubSecurity(scanId, repository)
+  await throwIfCancellationRequested(scanId)
 
   const activeScanners = (await listGlobalScanners()).filter(
     (scanner) => scanner.enabled,

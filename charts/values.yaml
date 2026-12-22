@@ -160,6 +160,8 @@ github:
   # Dedicated GitHub App installed on every scanned repository. Private clone
   # access requires Contents read-only; GitHub grants Metadata read-only
   # automatically. CodeTend mints installation tokens.
+  # Security imports also need Code scanning alerts, Dependabot alerts, and
+  # Secret scanning alerts read-only. Missing access does not fail scans.
   appAuth:
     existingSecret: ""
     appIdKey: GITHUB_APP_ID

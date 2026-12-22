@@ -106,37 +106,50 @@ export const getRepositoryDetail = createServerFn({ method: 'GET' })
         (scan) => scan.status === 'queued' || scan.status === 'running',
       ) ?? null
 
-    const [openFindings, ignoredFindings, knowledge, configuredScanners] =
-      await Promise.all([
-        db.query.findings.findMany({
-          where: and(
-            eq(findings.repositoryId, repositoryId),
-            inArray(findings.state, [...OPEN_FINDING_STATES]),
-          ),
-          columns: FINDING_SUMMARY_COLUMNS,
-          with: FINDING_SUMMARY_RELATIONS,
-        }),
-        db.query.findings.findMany({
-          where: and(
-            eq(findings.repositoryId, repositoryId),
-            isNotNull(findings.disposition),
-          ),
-          orderBy: [desc(findings.triagedAt)],
-          columns: FINDING_SUMMARY_COLUMNS,
-          with: FINDING_SUMMARY_RELATIONS,
-        }),
-        db.query.repositoryKnowledge.findFirst({
-          where: eq(repositoryKnowledge.repositoryId, repositoryId),
-          columns: {
-            summary: true,
-            refreshedAt: true,
-            commitSha: true,
-            fileCount: true,
-            sources: true,
-          },
-        }),
-        listGlobalScanners(),
-      ])
+    const [
+      openFindings,
+      ignoredFindings,
+      knowledge,
+      configuredScanners,
+      githubSecurityScan,
+    ] = await Promise.all([
+      db.query.findings.findMany({
+        where: and(
+          eq(findings.repositoryId, repositoryId),
+          inArray(findings.state, [...OPEN_FINDING_STATES]),
+        ),
+        columns: FINDING_SUMMARY_COLUMNS,
+        with: FINDING_SUMMARY_RELATIONS,
+      }),
+      db.query.findings.findMany({
+        where: and(
+          eq(findings.repositoryId, repositoryId),
+          isNotNull(findings.disposition),
+        ),
+        orderBy: [desc(findings.triagedAt)],
+        columns: FINDING_SUMMARY_COLUMNS,
+        with: FINDING_SUMMARY_RELATIONS,
+      }),
+      db.query.repositoryKnowledge.findFirst({
+        where: eq(repositoryKnowledge.repositoryId, repositoryId),
+        columns: {
+          summary: true,
+          refreshedAt: true,
+          commitSha: true,
+          fileCount: true,
+          sources: true,
+        },
+      }),
+      listGlobalScanners(),
+      db.query.scans.findFirst({
+        where: and(
+          eq(scans.repositoryId, repositoryId),
+          isNotNull(scans.githubSecurity),
+        ),
+        orderBy: [desc(scans.createdAt)],
+        columns: { id: true, githubSecurity: true },
+      }),
+    ])
     const enabledScanners = configuredScanners.filter(
       (scanner) => scanner.enabled,
     )
@@ -208,6 +221,7 @@ export const getRepositoryDetail = createServerFn({ method: 'GET' })
         ) ?? []),
       ]) as Record<string, string>,
       openFindings,
+      githubSecurityScan: githubSecurityScan ?? null,
       ignoredFindings,
       openFindingsByScanner: Object.fromEntries(
         enabledScanners.map((scanner) => [
