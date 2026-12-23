@@ -9,7 +9,8 @@ const HISTORY_LIMIT = 200
 /**
  * Every scan across all repositories, newest first, plus lifetime token and
  * cost totals. The cost total only sums scans whose model had a known price;
- * `pricedScans` tells the UI how many scans that covered.
+ * `pricedScans` tells the UI how many scans that covered. Monthly costs use
+ * calendar months in the database time zone.
  */
 export const getScanHistory = createServerFn({ method: 'GET' }).handler(
   async () => {
@@ -54,6 +55,8 @@ export const getScanHistory = createServerFn({ method: 'GET' }).handler(
           modelCalls: sql<number>`coalesce(sum(${scans.modelCalls}), 0)::bigint`,
           estimatedCostUsd: sql<number>`coalesce(sum(${scans.estimatedCostUsd}), 0)::float8`,
           pricedScans: sql<number>`count(${scans.estimatedCostUsd})::int`,
+          thisMonthCostUsd: sql<number>`coalesce(sum(${scans.estimatedCostUsd}) filter (where ${scans.createdAt} >= date_trunc('month', now())), 0)::float8`,
+          lastMonthCostUsd: sql<number>`coalesce(sum(${scans.estimatedCostUsd}) filter (where ${scans.createdAt} >= date_trunc('month', now()) - interval '1 month' and ${scans.createdAt} < date_trunc('month', now())), 0)::float8`,
           trackedScans: sql<number>`count(${scans.modelCalls})::int`,
         })
         .from(scans),
@@ -70,6 +73,8 @@ export const getScanHistory = createServerFn({ method: 'GET' }).handler(
         modelCalls: Number(totals?.modelCalls ?? 0),
         estimatedCostUsd: totals?.estimatedCostUsd ?? 0,
         pricedScans: totals?.pricedScans ?? 0,
+        thisMonthCostUsd: totals?.thisMonthCostUsd ?? 0,
+        lastMonthCostUsd: totals?.lastMonthCostUsd ?? 0,
         trackedScans: totals?.trackedScans ?? 0,
       },
     }

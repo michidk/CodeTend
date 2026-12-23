@@ -1,4 +1,4 @@
-/** Provider-reported token counts for one or more model calls. */
+/** Provider-reported token counts; `inputTokens` already includes cache reads and writes. */
 export interface TokenUsage {
   readonly inputTokens: number
   readonly outputTokens: number
@@ -23,12 +23,7 @@ export function addUsage(a: TokenUsage, b: TokenUsage): TokenUsage {
 }
 
 export function totalTokens(usage: TokenUsage): number {
-  return (
-    usage.inputTokens +
-    usage.outputTokens +
-    usage.cacheReadTokens +
-    usage.cacheWriteTokens
-  )
+  return usage.inputTokens + usage.outputTokens
 }
 
 interface ModelRates {
@@ -95,8 +90,12 @@ export function estimateCostUsd(
   }
   const rates = modelId ? MODEL_RATES[normalizeModelId(modelId)] : undefined
   if (!rates) return null
+  const uncachedInput =
+    usage.inputTokens - usage.cacheReadTokens - usage.cacheWriteTokens
+  // Cache counts larger than the input total are malformed; don't guess a price.
+  if (uncachedInput < 0) return null
   return (
-    (usage.inputTokens * rates.input +
+    (uncachedInput * rates.input +
       usage.cacheReadTokens *
         (rates.cacheRead ?? rates.input * CACHE_READ_MULTIPLIER) +
       usage.cacheWriteTokens * rates.input * CACHE_WRITE_MULTIPLIER +

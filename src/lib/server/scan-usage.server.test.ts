@@ -23,6 +23,57 @@ function record(overrides: Record<string, unknown> = {}) {
 }
 
 describe('scan usage aggregation', () => {
+  test('prices each call separately and preserves provider-reported costs', () => {
+    const usage = aggregateScanUsage(
+      'root-session',
+      [
+        record({
+          modelId: 'claude-sonnet-5-5',
+          inputTokens: 5_272,
+          outputTokens: 158,
+          cacheReadTokens: 2_426,
+        }),
+        record({
+          eventId: 'event-2',
+          sessionId: 'scanner-session',
+          turnId: 'scanner-turn',
+          agent: 'scanner',
+          scannerId: 'security',
+          modelId: 'custom-model',
+          inputTokens: 100,
+          outputTokens: 10,
+          cacheReadTokens: 50,
+          costUsd: 0.42,
+        }),
+        record({
+          eventId: 'event-3',
+          sessionId: 'scanner-session',
+          turnId: 'scanner-turn',
+          stepIndex: 1,
+          agent: 'scanner',
+          scannerId: 'security',
+          modelId: 'claude-sonnet-5-5',
+          inputTokens: 100,
+          outputTokens: 10,
+          cacheReadTokens: 20,
+          cacheWriteTokens: 30,
+        }),
+      ].join('\n'),
+    )
+    expect(usage?.total).toMatchObject({
+      inputTokens: 5_472,
+      outputTokens: 178,
+      cacheReadTokens: 2_496,
+      cacheWriteTokens: 30,
+      modelCalls: 3,
+    })
+    expect(usage?.total.estimatedCostUsd).toBeCloseTo(0.4277916, 10)
+    expect(usage?.perScanner.get('security')?.estimatedCostUsd).toBeCloseTo(
+      0.420277,
+      10,
+    )
+  })
+
   test('groups scanner calls and ignores malformed or replayed steps', () => {
     const raw = [
       record(),

@@ -244,7 +244,9 @@ aggregates those records, stores scan, per-scanner or patch totals in
 PostgreSQL, and removes the temporary file.
 
 Costs are estimates based on the configured model's provider list price in
-[`src/lib/ai-pricing.ts`](../src/lib/ai-pricing.ts). A provider-reported cost
+[`src/lib/ai-pricing.ts`](../src/lib/ai-pricing.ts). The recorded input count
+already includes cache reads and writes, so only the remainder is billed at the
+input price and each cache class at its own rate. A provider-reported cost
 takes precedence when available. Unknown models still show token counts and
 model calls, but their cost is shown as unavailable rather than guessed. The
 UTC-day admission budget includes both scans and fixer jobs.

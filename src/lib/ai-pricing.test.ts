@@ -25,7 +25,7 @@ describe('AI pricing', () => {
       cacheWriteTokens: 100,
     })
 
-    expect(cost).toBeCloseTo(0.0087, 10)
+    expect(cost).toBeCloseTo(0.0063, 10)
   })
 
   test('prices Sonnet 5.5 gateway and dated IDs with its cache rates', () => {
@@ -37,7 +37,7 @@ describe('AI pricing', () => {
       expect(isPricedModel(model)).toBe(true)
       expect(
         estimateCostUsd(model, {
-          inputTokens: 1_000_000,
+          inputTokens: 3_000_000,
           outputTokens: 1_000_000,
           cacheReadTokens: 1_000_000,
           cacheWriteTokens: 1_000_000,
@@ -75,6 +75,49 @@ describe('AI pricing', () => {
       cacheReadTokens: 9,
       cacheWriteTokens: 3,
     })
-    expect(totalTokens(usage)).toBe(48)
+    expect(totalTokens(usage)).toBe(36)
+  })
+
+  test('reproduces Roastbook scan 133 without charging cache reads twice', () => {
+    const usage = {
+      inputTokens: 5_272,
+      outputTokens: 158,
+      cacheReadTokens: 2_426,
+      cacheWriteTokens: 0,
+    }
+    expect(totalTokens(usage)).toBe(5_430)
+    expect(
+      estimateCostUsd('openai/claude/claude-sonnet-5-5', usage),
+    ).toBeCloseTo(0.0075146, 10)
+  })
+
+  test('prices fully cached inputs at their cache rates only', () => {
+    expect(
+      estimateCostUsd('claude-sonnet-5-5', {
+        inputTokens: 1_000_000,
+        outputTokens: 0,
+        cacheReadTokens: 1_000_000,
+        cacheWriteTokens: 0,
+      }),
+    ).toBeCloseTo(0.1, 10)
+    expect(
+      estimateCostUsd('claude-sonnet-5-5', {
+        inputTokens: 1_000_000,
+        outputTokens: 0,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 1_000_000,
+      }),
+    ).toBeCloseTo(2.5, 10)
+  })
+
+  test('leaves contradictory usage unpriced while preserving provider costs', () => {
+    const usage = {
+      inputTokens: 100,
+      outputTokens: 1,
+      cacheReadTokens: 80,
+      cacheWriteTokens: 30,
+    }
+    expect(estimateCostUsd('claude-sonnet-5-5', usage)).toBeNull()
+    expect(estimateCostUsd('claude-sonnet-5-5', usage, 0.42)).toBe(0.42)
   })
 })

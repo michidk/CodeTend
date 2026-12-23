@@ -18,12 +18,8 @@ export interface UsageLike {
 
 export function totalUsageTokens(usage: UsageLike): number | null {
   if (usage.inputTokens == null) return null
-  return (
-    usage.inputTokens +
-    (usage.outputTokens ?? 0) +
-    (usage.cacheReadTokens ?? 0) +
-    (usage.cacheWriteTokens ?? 0)
-  )
+  // Cache reads and writes are already part of inputTokens.
+  return usage.inputTokens + (usage.outputTokens ?? 0)
 }
 
 /** Token total with the input/output/cache split in a tooltip. */
@@ -44,7 +40,7 @@ export function TokensCell({ usage }: { readonly usage: UsageLike }) {
 
 export function UsageBreakdown({ usage }: { readonly usage: UsageLike }) {
   const rows: [string, string][] = [
-    ['Input', formatTokens(usage.inputTokens)],
+    ['Input (includes cache)', formatTokens(usage.inputTokens)],
     ['Cache read', formatTokens(usage.cacheReadTokens)],
     ['Cache write', formatTokens(usage.cacheWriteTokens)],
     ['Output', formatTokens(usage.outputTokens)],

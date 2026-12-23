@@ -3,6 +3,7 @@ import { Check, Download, GitPullRequest, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { FindingAgentPromptDialog } from '@/components/health/finding-agent-prompt-dialog'
+import { totalUsageTokens } from '@/components/health/usage-stats'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { FindingPatch } from '@/db/schema'
@@ -108,13 +109,8 @@ export function FindingPatchControls({
             <p className="text-xs text-muted-foreground">
               AI usage: {latest.model ?? 'unknown model'} · {latest.modelCalls}{' '}
               {latest.modelCalls === 1 ? 'call' : 'calls'} ·{' '}
-              {formatTokens(
-                (latest.inputTokens ?? 0) +
-                  (latest.outputTokens ?? 0) +
-                  (latest.cacheReadTokens ?? 0) +
-                  (latest.cacheWriteTokens ?? 0),
-              )}{' '}
-              tokens · {formatCostUsd(latest.estimatedCostUsd)}
+              {formatTokens(totalUsageTokens(latest) ?? 0)} tokens ·{' '}
+              {formatCostUsd(latest.estimatedCostUsd)}
             </p>
           ) : null}
           {latest.diff ? (
