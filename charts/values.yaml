@@ -6,7 +6,7 @@
 image:
   repository: ghcr.io/michidk/codetend
   pullPolicy: IfNotPresent
-  tag: "@sha256:229e1bb1155730cc2e36fccad1e6507706624ee92e91c294f8c22ad49ab48fd5"
+  tag: "@sha256:243c4b98772d101616f0f6a03a652149af79ba0926b8d5e47d1b45abc395d378"
   # Preferred over tag: an immutable "sha256:..." digest.
   digest: ""
 
@@ -217,7 +217,7 @@ hodor:
   existingSecretSecretKey: SECRET
   image:
     repository: ghcr.io/michidk/hodor
-    tag: "@sha256:133a617076bea11ea1b7e41a93145bfd2867516f4b865e37fa3bf41638a65cf7"
+    tag: "@sha256:f630162a43b6835fb1d2b6ed6776fcca285cdb1d2c2145ccca5877a5a7ad2df7"
     digest: ""
     pullPolicy: IfNotPresent
   title: "CodeTend Login"
