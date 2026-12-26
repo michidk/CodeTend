@@ -2,13 +2,13 @@
   "name": "codetend",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.28.0"
     },
     "eve": {
-      "undici": "8.12.4"
+      "undici": "8.14.1"
     }
   },
   "scripts": {
